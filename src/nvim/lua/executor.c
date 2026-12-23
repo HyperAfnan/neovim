@@ -60,6 +60,7 @@
 #include "nvim/os/fileio.h"
 #include "nvim/os/fileio_defs.h"
 #include "nvim/os/os.h"
+#include "nvim/os/time.h"
 #include "nvim/path.h"
 #include "nvim/pos_defs.h"
 #include "nvim/profile.h"
@@ -619,6 +620,13 @@ static int nlua_check_interrupt(lua_State *lstate)
   return 1;
 }
 
+static int nlua_hrtime(lua_State *lstate)
+  FUNC_ATTR_NONNULL_ALL
+{
+  lua_pushnumber(lstate, (lua_Number)os_hrtime());
+  return 1;
+}
+
 /// LineGetter for nlua_ex_docmd(): calls the Lua `getline` function.
 static char *nlua_ex_getline(int c, void *cookie, int indent, bool do_concat)
 {
@@ -967,6 +975,8 @@ static bool nlua_state_init(lua_State *const lstate) FUNC_ATTR_NONNULL_ALL
   lua_setfield(lstate, -2, "ui_flush");
   lua_pushcfunction(lstate, &nlua_check_interrupt);
   lua_setfield(lstate, -2, "check_interrupt");
+  lua_pushcfunction(lstate, &nlua_hrtime);
+  lua_setfield(lstate, -2, "hrtime");
 
   // Misc vim._core bindings.
   lua_pushcfunction(lstate, &nlua_ex_docmd);

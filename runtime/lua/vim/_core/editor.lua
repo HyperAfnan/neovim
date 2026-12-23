@@ -117,7 +117,7 @@ function vim.wait(time, callback, interval, fast_only)
     fast_only = false
   end
 
-  local start = vim.uv.hrtime()
+  local start = vim._core.hrtime()
   local dummy_timer --- @type uv.uv_timer_t?
 
   local function cleanup()
@@ -166,7 +166,7 @@ function vim.wait(time, callback, interval, fast_only)
 
     local poll_timeout = -1
     if has_deadline then
-      local remaining_ms = time - (vim.uv.hrtime() - start) / 1e6
+      local remaining_ms = time - (vim._core.hrtime() - start) / 1e6
       -- loop_poll() takes an integer timeout, so cap each individual poll while still honoring
       -- larger overall waits. Always poll at least once, so vim.wait(0) still pumps the event loop
       -- (lets user code "yield" to CTRL-C).
@@ -179,7 +179,7 @@ function vim.wait(time, callback, interval, fast_only)
 
     -- Checks `callback` after the last poll, which may have run past the deadline (same as
     -- LOOP_PROCESS_EVENTS_UNTIL).
-    expired = has_deadline and time - (vim.uv.hrtime() - start) / 1e6 <= 0
+    expired = has_deadline and time - (vim._core.hrtime() - start) / 1e6 <= 0
   end
 end
 

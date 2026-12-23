@@ -213,6 +213,11 @@ function vim._core.path_is_url(name) end
 function vim._core.check_interrupt() end
 
 --- @nodoc
+--- Returns the current monotonic high-resolution time in nanoseconds as a double.
+--- @return number
+function vim._core.hrtime() end
+
+--- @nodoc
 --- Executes one Ex command line obtained from `getline`, which is also called for any
 --- continuation lines (`:append` text, `:function` body, heredoc, …). See `vim._core.exmode`.
 --- @param getline fun(): string?

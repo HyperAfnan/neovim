@@ -2605,6 +2605,17 @@ describe('lua stdlib', function()
       feed('<CR>')
       assert_alive()
     end)
+
+    it('vim._core.hrtime returns non-negative monotonic number #43422', function()
+      eq(
+        true,
+        exec_lua([[
+          local t1 = vim._core.hrtime()
+          local t2 = vim._core.hrtime()
+          return type(t1) == 'number' and type(t2) == 'number' and t1 >= 0 and t2 >= t1
+        ]])
+      )
+    end)
   end)
 
   it('vim.notify_once', function()
