@@ -283,7 +283,12 @@ function M.enable(opts)
     desc = 'Set cmdline and message window dimensions after shell resize or tabpage change.',
   }, function(ev)
     M.msg.on_option_changed() -- 'messagesopt':maxheight is relative to 'lines'.
-    M.check_targets()
+    if ev.event == 'VimResized' then
+      -- 'cmdheight' may have been clamped by screen_resize() without OptionSet.
+      check_cmdheight(vim.o.cmdheight)
+    else
+      M.check_targets()
+    end
     -- After a tabpage was closed unhide the msg window on the current tabpage.
     if ev.event == 'TabEnter' and next(M.msg.msg.ids) ~= nil then
       api.nvim_win_set_config(M.wins.msg, { hide = false, width = M.msg.msg.width })

@@ -368,6 +368,30 @@ describe('cmdline2', function()
       { n.fn.line('.'), n.fn.line('w0'), n.fn.getline('$'), #n.fn.getjumplist()[1] }
     )
   end)
+
+  it("clamps 'cmdheight' on screen resize #43657", function()
+    screen:try_resize(53, 24)
+    exec('set laststatus=2 cmdheight=20')
+    screen:try_resize(53, 12)
+    t.eq('10 12', n.eval('&cmdheight') .. ' ' .. n.eval('&lines'))
+    t.eq(
+      10,
+      exec_lua(function()
+        return vim.api.nvim_win_get_height(require('vim._core.ui2').wins.cmd)
+      end)
+    )
+    -- No crash on next layout change (E36 is expected, same as without ui2).
+    t.matches('E36', t.pcall_err(exec, 'tabnew'))
+    n.assert_alive()
+  end)
+
+  it("clamps 'cmdheight' on screen resize with global statusline #43657", function()
+    screen:try_resize(53, 34)
+    exec('set laststatus=3 cmdheight=30')
+    screen:try_resize(53, 13)
+    t.eq('11 13', n.eval('&cmdheight') .. ' ' .. n.eval('&lines'))
+    n.assert_alive()
+  end)
 end)
 
 describe('cmdline2', function()
